@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:file="http://www.mulesoft.org/schema/mule/file"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="foreachFlow" doc:id="adca893e-ffd0-4589-98c5-8c77641d62c2" >
+		<http:listener doc:name="Listener" doc:id="234d1867-e358-44f1-a900-b3c9d506c941" path="/List_foreach" config-ref="HTTP_Listener_config1">
+			<http:error-response >
+				<http:body ><![CDATA[#[payload]]]></http:body>
+			</http:error-response>
+		</http:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="f498f84d-889b-4c3b-bfbb-c3863ba85870" message="-------------------Success----------------------"/>
+		<file:list doc:name="List" doc:id="514e2cd5-877b-415f-9b9a-08d2ee23841c" directoryPath="C:/Users/Admin/OneDrive/Desktop/mulesoft/Input"/>
+		<ee:transform doc:name="Transform Message" doc:id="d2f70445-3e54-4508-8667-a4bdc88b2e49" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload.attributes.fileName]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="906071f4-a625-4612-a212-2690420742d1" message="#[payload]"/>
+		<foreach doc:name="For Each" doc:id="e2ecef51-5565-4856-9af3-4810f67f66ad" >
+			<set-variable value="#[payload]" doc:name="Set Variable" doc:id="e2c47173-5aa1-4896-9617-9572d90cee1a" variableName="a"/>
+			<logger level="INFO" doc:name="Logger" doc:id="da029d92-1732-404d-bba8-b7a3a6fa2d36" message="#[payload]"/>
+			<logger level="INFO" doc:name="Logger" doc:id="1e15a3bc-a16d-456e-95f2-ece0bf272e21" message="#[vars.counter]"/>
+			<file:read doc:name="Read" doc:id="8b32e51b-f21e-4028-90d4-aaf03c941f82" path='#["C:/Users/Admin/OneDrive/Desktop/mulesoft/Input/"  ++ vars.a]' />
+			<file:write doc:name="Write" doc:id="7ff9b60e-6681-4bdd-a58a-240c642b2ce4" path='#["C:\Users\Admin\OneDrive\Desktop\mulesoft\Output\\" ++ vars.a]' />
+		</foreach>
+		<error-handler ref="global-errorhandlerError_Handler" />
+	</flow>
+</mule>
